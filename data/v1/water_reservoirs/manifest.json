@@ -1,0 +1,35 @@
+{
+  "schema": "water_reservoirs_v1",
+  "version": "v1",
+  "domain": "water_reservoirs",
+  "compression": "ZSTD",
+  "rowCount": 360,
+  "countries": [
+    "TN"
+  ],
+  "years": [
+    2024,
+    2025,
+    2026
+  ],
+  "reservoirCount": 10,
+  "isSample": true,
+  "dateRange": {
+    "min": "2024-01-01",
+    "max": "2026-12-01"
+  },
+  "partitions": [
+    {
+      "path": "/v1/water_reservoirs/country=TN/year=2024/part.parquet",
+      "bytes": 7804
+    },
+    {
+      "path": "/v1/water_reservoirs/country=TN/year=2025/part.parquet",
+      "bytes": 7842
+    },
+    {
+      "path": "/v1/water_reservoirs/country=TN/year=2026/part.parquet",
+      "bytes": 7835
+    }
+  ]
+}

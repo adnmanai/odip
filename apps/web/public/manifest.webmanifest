@@ -1,0 +1,16 @@
+{
+  "name": "ODIP Tunisia — Open Data Intelligence",
+  "short_name": "ODIP TN",
+  "description": "Local-first PWA for Tunisian water reservoir intelligence and open data stories.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f766e",
+  "shortcuts": [
+    {
+      "name": "Water Status",
+      "short_name": "Water",
+      "url": "/?view=water"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://odip.org/schemas/water_reservoirs_v1.json",
+  "title": "water_reservoirs_v1",
+  "description": "Canonical global domain schema for reservoir and dam hydrological storage observations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "timestamp",
+    "country",
+    "year",
+    "reservoir_id",
+    "reservoir_name",
+    "reservoir_name_ar",
+    "basin",
+    "admin_level_1",
+    "capacity_m3",
+    "current_volume_m3",
+    "fill_ratio",
+    "lat",
+    "lon",
+    "source",
+    "is_sample"
+  ],
+  "properties": {
+    "timestamp": { "type": "string", "format": "date" },
+    "country": { "type": "string", "pattern": "^[A-Z]{2}$" },
+    "year": { "type": "integer", "minimum": 1950, "maximum": 2100 },
+    "reservoir_id": { "type": "string" },
+    "reservoir_name": { "type": "string" },
+    "reservoir_name_ar": { "type": "string" },
+    "basin": { "type": "string" },
+    "admin_level_1": { "type": "string" },
+    "capacity_m3": { "type": "number", "exclusiveMinimum": 0 },
+    "current_volume_m3": { "type": "number", "minimum": 0 },
+    "fill_ratio": { "type": "number", "minimum": 0, "maximum": 1.25 },
+    "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+    "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+    "source": { "type": "string" },
+    "is_sample": { "type": "boolean" }
+  },
+  "storage": {
+    "layout": "/v1/water_reservoirs/country={ISO2}/year={YYYY}/part.parquet",
+    "compression": "ZSTD",
+    "format": "parquet"
+  }
+}

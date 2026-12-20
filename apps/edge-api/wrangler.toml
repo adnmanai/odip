@@ -1,0 +1,12 @@
+name = "odip-edge-api"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# Configure secrets with `wrangler secret put`:
+# - RANGE_TOKEN_SECRET
+# - STRIPE_WEBHOOK_SECRET
+# - JWT_SIGNING_SECRET
+# Bind Cloudflare R2 when provisioned:
+# [[r2_buckets]]
+# binding = "ODIP_DATA"
+# bucket_name = "odip-data-v1"

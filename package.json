@@ -1,0 +1,13 @@
+{
+  "name": "odip-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Global Open Data Intelligence Platform (Tunisia-First)",
+  "scripts": {
+    "dev:web": "pnpm --filter @odip/web dev",
+    "build:web": "pnpm --filter @odip/web build",
+    "typecheck:web": "pnpm --filter @odip/web typecheck",
+    "dev:edge": "pnpm --filter @odip/edge-api dev",
+    "typecheck:edge": "pnpm --filter @odip/edge-api typecheck"
+  }
+}

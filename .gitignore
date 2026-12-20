@@ -1,0 +1,24 @@
+# Node / JS
+node_modules/
+dist/
+.wrangler/
+.vite/
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+.dagster/
+*.egg-info/
+
+# Env / Secrets
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
