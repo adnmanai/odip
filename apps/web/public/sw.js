@@ -1,6 +1,7 @@
-const SHELL_CACHE = "odip-shell-v1";
-const DATA_CACHE = "odip-data-v1";
-const SHELL_ASSETS = ["/", "/index.html", "/manifest.webmanifest"];
+const SHELL_CACHE = "odip-shell-v2";
+const DATA_CACHE = "odip-data-v2";
+const BASE_PATH = self.location.pathname.replace(/sw\.js$/, "");
+const SHELL_ASSETS = [BASE_PATH, `${BASE_PATH}index.html`, `${BASE_PATH}manifest.webmanifest`];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -27,7 +28,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
 
   // Stale-while-revalidate for dataset snapshots
-  if (url.pathname.startsWith("/data/")) {
+  if (url.pathname.startsWith(`${BASE_PATH}data/`)) {
     event.respondWith(
       caches.open(DATA_CACHE).then(async (cache) => {
         const cached = await cache.match(event.request);

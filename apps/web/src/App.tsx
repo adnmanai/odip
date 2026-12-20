@@ -19,7 +19,7 @@ export function App() {
   }, [locale]);
 
   useEffect(() => {
-    fetch("/data/water_reservoirs_tn.json")
+    fetch(`${import.meta.env.BASE_URL}data/water_reservoirs_tn.json`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<ReservoirDataset>;
