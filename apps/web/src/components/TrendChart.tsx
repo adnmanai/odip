@@ -12,11 +12,11 @@ export function TrendChart({ points, thresholdLabel }: TrendChartProps) {
   if (points.length === 0) return null;
 
   const width = 760;
-  const height = 220;
+  const height = 224;
   const padL = 44;
-  const padR = 16;
-  const padT = 16;
-  const padB = 28;
+  const padR = 32;
+  const padT = 18;
+  const padB = 30;
   const innerW = width - padL - padR;
   const innerH = height - padT - padB;
 
@@ -34,7 +34,7 @@ export function TrendChart({ points, thresholdLabel }: TrendChartProps) {
 
   return (
     <div className="chart-wrap">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Fill ratio trajectory">
+      <svg viewBox={`0 0 ${width} ${height}`} direction="ltr" role="img" aria-label="Fill ratio trajectory">
         <defs>
           <linearGradient id="fillGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.38" />
@@ -64,7 +64,13 @@ export function TrendChart({ points, thresholdLabel }: TrendChartProps) {
           y2={thresholdY}
           className="threshold-line"
         />
-        <text x={width - padR} y={thresholdY - 6} textAnchor="end" className="threshold-label">
+        <text
+          x={width - padR - 4}
+          y={thresholdY - 6}
+          textAnchor="end"
+          className="threshold-label"
+          unicodeBidi="plaintext"
+        >
           {thresholdLabel}
         </text>
 
@@ -83,8 +89,9 @@ export function TrendChart({ points, thresholdLabel }: TrendChartProps) {
           .filter((_, i) => i === 0 || i === Math.floor(points.length / 2) || i === points.length - 1)
           .map((p) => {
             const idx = points.indexOf(p);
+            const anchor = idx === 0 ? "start" : idx === points.length - 1 ? "end" : "middle";
             return (
-              <text key={p.date} x={xFor(idx)} y={height - 8} textAnchor="middle" className="axis-label">
+              <text key={p.date} x={xFor(idx)} y={height - 8} textAnchor={anchor} className="axis-label">
                 {p.date.slice(0, 7)}
               </text>
             );
