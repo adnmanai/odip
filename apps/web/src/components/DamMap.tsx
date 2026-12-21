@@ -11,8 +11,33 @@ interface DamMapProps {
   onSelectDam: (damId: string | null) => void;
 }
 
-const DARK_STYLE_URL =
-  "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+const RASTER_DARK_STYLE: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    "carto-dark": {
+      type: "raster",
+      tiles: [
+        "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://d.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+      ],
+      tileSize: 256,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      maxzoom: 19,
+    },
+  },
+  layers: [
+    {
+      id: "carto-dark-layer",
+      type: "raster",
+      source: "carto-dark",
+      minzoom: 0,
+      maxzoom: 19,
+    },
+  ],
+};
 
 function fillLevel(ratio: number): "low" | "mid" | "high" {
   const pct = ratio * 100;
@@ -37,9 +62,9 @@ export function DamMap({ dams, locale, selectedDamId, onSelectDam }: DamMapProps
     try {
       const map = new maplibregl.Map({
         container: containerRef.current,
-        style: DARK_STYLE_URL,
+        style: RASTER_DARK_STYLE,
         center: [9.45, 36.55],
-        zoom: 7.4,
+        zoom: 7.2,
         attributionControl: { compact: true },
       });
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
@@ -95,7 +120,7 @@ export function DamMap({ dams, locale, selectedDamId, onSelectDam }: DamMapProps
         [Math.min(...lons), Math.min(...lats)],
         [Math.max(...lons), Math.max(...lats)]
       );
-      map.fitBounds(bounds, { padding: 48, maxZoom: 8.6, duration: 400 });
+      map.fitBounds(bounds, { padding: 56, maxZoom: 8.2, duration: 0 });
     }
   }, [dams, locale, selectedDamId, onSelectDam]);
 
