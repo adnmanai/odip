@@ -213,19 +213,25 @@ export function App() {
           <section className="kpi-grid">
             <article className="kpi-card">
               <span className="kpi-label">{t.kpiFill}</span>
-              <strong className="kpi-value">{kpis.fillPct.toFixed(1)}%</strong>
+              <strong className="kpi-value" dir="ltr">
+                {kpis.fillPct.toFixed(1)}%
+              </strong>
             </article>
             <article className="kpi-card">
               <span className="kpi-label">{t.kpiVolume}</span>
-              <strong className="kpi-value">{kpis.volumeMm3.toFixed(1)} Mm³</strong>
+              <strong className="kpi-value" dir="ltr">
+                {kpis.volumeMm3.toFixed(1)} Mm³
+              </strong>
             </article>
             <article className="kpi-card">
               <span className="kpi-label">{t.kpiCapacity}</span>
-              <strong className="kpi-value">{kpis.capacityMm3.toFixed(0)} Mm³</strong>
+              <strong className="kpi-value" dir="ltr">
+                {kpis.capacityMm3.toFixed(0)} Mm³
+              </strong>
             </article>
             <article className="kpi-card warn">
               <span className="kpi-label">{t.kpiCritical}</span>
-              <strong className="kpi-value">
+              <strong className="kpi-value" dir="ltr">
                 {kpis.critical} / {kpis.count}
               </strong>
             </article>
