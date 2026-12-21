@@ -1,8 +1,45 @@
 import { useEffect, useMemo, useState } from "react";
+import { DamMap } from "./components/DamMap";
 import { ProFeatureGate } from "./components/ProFeatureGate";
 import { TrendChart } from "./components/TrendChart";
 import { LOCALE_DIR, TRANSLATIONS, type Locale } from "./i18n";
 import type { ReservoirDataset, ReservoirRecord } from "./types";
+
+function downloadCsv(rows: ReservoirRecord[], filename: string) {
+  const headers = [
+    "timestamp",
+    "country",
+    "year",
+    "reservoir_id",
+    "reservoir_name",
+    "basin",
+    "admin_level_1",
+    "capacity_m3",
+    "current_volume_m3",
+    "fill_ratio",
+    "lat",
+    "lon",
+    "is_sample",
+  ];
+  const lines = [
+    headers.join(","),
+    ...rows.map((r) =>
+      headers
+        .map((key) => {
+          const value = String(r[key as keyof ReservoirRecord] ?? "");
+          return value.includes(",") ? `"${value}"` : value;
+        })
+        .join(",")
+    ),
+  ];
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 export function App() {
   const [locale, setLocale] = useState<Locale>("en");
@@ -10,6 +47,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   const [selectedBasin, setSelectedBasin] = useState<string>("ALL");
+  const [selectedDamId, setSelectedDamId] = useState<string | null>(null);
 
   const t = TRANSLATIONS[locale];
 
@@ -57,23 +95,31 @@ export function App() {
     return Array.from(map.values()).sort((a, b) => b.capacity_m3 - a.capacity_m3);
   }, [filtered]);
 
+  const selectedDam = useMemo(
+    () => latestByDam.find((d) => d.reservoir_id === selectedDamId) ?? null,
+    [latestByDam, selectedDamId]
+  );
+
   const kpis = useMemo(() => {
-    const totalCap = latestByDam.reduce((sum, r) => sum + r.capacity_m3, 0);
-    const totalVol = latestByDam.reduce((sum, r) => sum + r.current_volume_m3, 0);
-    const critical = latestByDam.filter((r) => r.fill_ratio < 0.25).length;
+    const scope = selectedDam ? [selectedDam] : latestByDam;
+    const totalCap = scope.reduce((sum, r) => sum + r.capacity_m3, 0);
+    const totalVol = scope.reduce((sum, r) => sum + r.current_volume_m3, 0);
+    const critical = scope.filter((r) => r.fill_ratio < 0.25).length;
     return {
       fillPct: totalCap > 0 ? (totalVol / totalCap) * 100 : 0,
       volumeMm3: totalVol / 1e6,
       capacityMm3: totalCap / 1e6,
       critical,
+      count: scope.length,
     };
-  }, [latestByDam]);
+  }, [latestByDam, selectedDam]);
 
   const trendPoints = useMemo(() => {
     if (!dataset) return [];
     const byDate = new Map<string, { vol: number; cap: number }>();
     for (const r of dataset.records) {
       if (selectedBasin !== "ALL" && r.basin !== selectedBasin) continue;
+      if (selectedDamId && r.reservoir_id !== selectedDamId) continue;
       const cur = byDate.get(r.timestamp) ?? { vol: 0, cap: 0 };
       cur.vol += r.current_volume_m3;
       cur.cap += r.capacity_m3;
@@ -82,7 +128,7 @@ export function App() {
     return Array.from(byDate.entries())
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([date, { vol, cap }]) => ({ date, fillRatio: cap > 0 ? vol / cap : 0 }));
-  }, [dataset, selectedBasin]);
+  }, [dataset, selectedBasin, selectedDamId]);
 
   return (
     <div className="app-shell">
@@ -139,7 +185,10 @@ export function App() {
               <span>{t.basinLabel}</span>
               <select
                 value={selectedBasin}
-                onChange={(e) => setSelectedBasin(e.target.value)}
+                onChange={(e) => {
+                  setSelectedBasin(e.target.value);
+                  setSelectedDamId(null);
+                }}
               >
                 <option value="ALL">{t.allBasins}</option>
                 {basins.map((b) => (
@@ -149,6 +198,16 @@ export function App() {
                 ))}
               </select>
             </label>
+            {selectedDam && (
+              <button
+                type="button"
+                className="chip-reset"
+                onClick={() => setSelectedDamId(null)}
+              >
+                {locale === "ar" ? selectedDam.reservoir_name_ar : selectedDam.reservoir_name} ×{" "}
+                <span>{t.clearDam}</span>
+              </button>
+            )}
           </section>
 
           <section className="kpi-grid">
@@ -167,19 +226,64 @@ export function App() {
             <article className="kpi-card warn">
               <span className="kpi-label">{t.kpiCritical}</span>
               <strong className="kpi-value">
-                {kpis.critical} / {latestByDam.length}
+                {kpis.critical} / {kpis.count}
               </strong>
             </article>
           </section>
 
           <section className="panel">
-            <h2>{t.trendTitle}</h2>
+            <div className="panel-head">
+              <div>
+                <h2>{t.mapTitle}</h2>
+                <p className="panel-sub">{t.mapSubtitle}</p>
+              </div>
+              <div className="map-legend">
+                <span>
+                  <i className="dot low" /> {t.legendLow}
+                </span>
+                <span>
+                  <i className="dot mid" /> {t.legendMid}
+                </span>
+                <span>
+                  <i className="dot high" /> {t.legendHigh}
+                </span>
+              </div>
+            </div>
+            <DamMap
+              dams={latestByDam}
+              locale={locale}
+              selectedDamId={selectedDamId}
+              onSelectDam={setSelectedDamId}
+            />
+          </section>
+
+          <section className="panel">
+            <h2>
+              {t.trendTitle}
+              {selectedDam
+                ? ` — ${locale === "ar" ? selectedDam.reservoir_name_ar : selectedDam.reservoir_name}`
+                : ""}
+            </h2>
             <p className="panel-sub">{t.trendSubtitle}</p>
             <TrendChart points={trendPoints} thresholdLabel={t.thresholdLabel} />
           </section>
 
           <section className="panel">
-            <h2>{t.tableTitle}</h2>
+            <div className="panel-head">
+              <h2>{t.tableTitle}</h2>
+              <button
+                type="button"
+                className="export-btn"
+                onClick={() =>
+                  downloadCsv(
+                    filtered,
+                    `odip_water_reservoirs_TN_${selectedYear}_${selectedBasin.toLowerCase()}.csv`
+                  )
+                }
+              >
+                {t.exportCsv}
+              </button>
+            </div>
             <div className="table-wrap">
               <table>
                 <thead>
@@ -196,8 +300,15 @@ export function App() {
                   {latestByDam.map((dam) => {
                     const pct = Math.round(dam.fill_ratio * 1000) / 10;
                     const level = pct < 25 ? "low" : pct < 45 ? "mid" : "high";
+                    const isSelected = dam.reservoir_id === selectedDamId;
                     return (
-                      <tr key={dam.reservoir_id}>
+                      <tr
+                        key={dam.reservoir_id}
+                        className={`clickable-row${isSelected ? " selected-row" : ""}`}
+                        onClick={() =>
+                          setSelectedDamId(isSelected ? null : dam.reservoir_id)
+                        }
+                      >
                         <td className="dam-name">
                           {locale === "ar" ? dam.reservoir_name_ar : dam.reservoir_name}
                         </td>

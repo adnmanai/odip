@@ -33,6 +33,13 @@ export interface Strings {
   proUnlockedNote: string;
   loading: string;
   errorPrefix: string;
+  mapTitle: string;
+  mapSubtitle: string;
+  clearDam: string;
+  exportCsv: string;
+  legendLow: string;
+  legendMid: string;
+  legendHigh: string;
 }
 
 export const TRANSLATIONS: Record<Locale, Strings> = {
@@ -63,6 +70,13 @@ export const TRANSLATIONS: Record<Locale, Strings> = {
     proUnlockedNote: "Stripe / Apple Pay / Google Pay checkout connects via Edge API once configured.",
     loading: "Loading water_reservoirs_v1 snapshot…",
     errorPrefix: "Failed to load dataset:",
+    mapTitle: "Tunisia Reservoir Map",
+    mapSubtitle: "Marker size reflects capacity; click any dam to filter the trajectory chart.",
+    clearDam: "Show all dams",
+    exportCsv: "Export CSV",
+    legendLow: "< 25% Critical",
+    legendMid: "25–45% Watch",
+    legendHigh: "≥ 45% Healthy",
   },
   fr: {
     brand: "ODIP Tunisie",
@@ -91,6 +105,13 @@ export const TRANSLATIONS: Record<Locale, Strings> = {
     proUnlockedNote: "Le paiement Stripe / Apple Pay / Google Pay se connecte via l'Edge API.",
     loading: "Chargement de water_reservoirs_v1…",
     errorPrefix: "Échec du chargement :",
+    mapTitle: "Carte des barrages de Tunisie",
+    mapSubtitle: "La taille indique la capacité ; cliquez un barrage pour filtrer la courbe.",
+    clearDam: "Tous les barrages",
+    exportCsv: "Exporter CSV",
+    legendLow: "< 25 % Critique",
+    legendMid: "25–45 % Vigilance",
+    legendHigh: "≥ 45 % Satisfaisant",
   },
   ar: {
     brand: "ODIP تونس",
@@ -119,5 +140,12 @@ export const TRANSLATIONS: Record<Locale, Strings> = {
     proUnlockedNote: "يتم ربط الدفع عبر Stripe وApple Pay وGoogle Pay عند تفعيل واجهة Edge API.",
     loading: "جاري تحميل بيانات water_reservoirs_v1…",
     errorPrefix: "تعذر تحميل البيانات:",
+    mapTitle: "خريطة السدود التونسية",
+    mapSubtitle: "حجم العلامة يمثل السعة؛ انقر على أي سد لتصفية المنحنى.",
+    clearDam: "عرض جميع السدود",
+    exportCsv: "تصدير CSV",
+    legendLow: "< 25% حرج",
+    legendMid: "25–45% مراقبة",
+    legendHigh: "≥ 45% جيد",
   },
 };
