@@ -29,3 +29,28 @@ export interface ReservoirDataset {
   };
   records: ReservoirRecord[];
 }
+
+export interface AgriOasesRecord {
+  year: number;
+  country: string;
+  admin_level_1: string;
+  production_tonnes: number;
+  tws_anomaly_cm: number;
+  tws_estimated_mm3: number;
+  precip_mm: number;
+  heat_stress_months: number;
+  ndvi_mean: number;
+  source: string;
+}
+
+export interface AgriOasesDataset {
+  schema: string;
+  country: string;
+  source: string;
+  governorates: string[];
+  yearRange: {
+    min: number;
+    max: number;
+  };
+  records: AgriOasesRecord[];
+}

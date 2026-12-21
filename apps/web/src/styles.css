@@ -457,3 +457,136 @@ th {
   background: rgba(20, 184, 166, 0.14);
 }
 
+.view-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.view-tabs button {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.view-tabs button.active {
+  background: var(--accent);
+  color: #042f2e;
+  border-color: var(--accent);
+}
+
+.chart-legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch-line {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+.swatch-dash {
+  display: inline-block;
+  width: 16px;
+  height: 0;
+  border-top: 2px dashed var(--warn);
+}
+
+.story-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.story-step {
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: start;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.story-step strong {
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.story-step span {
+  font-size: 0.78rem;
+}
+
+.story-step.active {
+  border-color: var(--accent);
+  background: rgba(20, 184, 166, 0.14);
+}
+
+.story-card {
+  background: #0f172a;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.story-meta {
+  color: var(--accent-bright);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.story-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.08rem;
+}
+
+.story-card p {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.story-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.story-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.subchart-title {
+  margin: 14px 0 4px;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+

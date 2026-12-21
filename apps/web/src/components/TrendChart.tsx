@@ -39,6 +39,14 @@ export function TrendChart({ points, thresholdLabel }: TrendChartProps) {
 
   return (
     <div className="chart-wrap">
+      <div className="chart-legend" aria-hidden="true">
+        <span className="chart-legend-item">
+          <i className="swatch-line" /> Fill Ratio (%)
+        </span>
+        <span className="chart-legend-item">
+          <i className="swatch-dash" /> {thresholdLabel}
+        </span>
+      </div>
       <svg viewBox={`0 0 ${width} ${height}`} direction="ltr" role="img" aria-label="Fill ratio trajectory">
         <defs>
           <linearGradient id="fillGrad" x1="0" y1="0" x2="0" y2="1">
@@ -69,21 +77,12 @@ export function TrendChart({ points, thresholdLabel }: TrendChartProps) {
           y2={thresholdY}
           className="threshold-line"
         />
-        <text
-          x={width - padR - 4}
-          y={thresholdY - 6}
-          textAnchor="end"
-          className="threshold-label"
-          unicodeBidi="plaintext"
-        >
-          {thresholdLabel}
-        </text>
 
         <path d={areaPath} fill="url(#fillGrad)" />
         <path d={linePath} fill="none" stroke="#14b8a6" strokeWidth="2.5" strokeLinejoin="round" />
 
         {points.map((p, i) => (
-          <circle key={p.date} cx={xFor(i)} cy={yFor(p.fillRatio)} r="3" fill="#2dd4bf">
+          <circle key={p.date} cx={xFor(i)} cy={yFor(p.fillRatio)} r="2.8" fill="#2dd4bf">
             <title>
               {p.date}: {(p.fillRatio * 100).toFixed(1)}%
             </title>

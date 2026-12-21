@@ -1,0 +1,21 @@
+{
+  "schema": "agri_oases_v1",
+  "version": "v1",
+  "domain": "agri_oases",
+  "compression": "ZSTD",
+  "rowCount": 92,
+  "countries": [
+    "TN"
+  ],
+  "governorates": [
+    "Gabes",
+    "Gafsa",
+    "Kebili",
+    "Tozeur"
+  ],
+  "yearRange": {
+    "min": 2002,
+    "max": 2024
+  },
+  "source": "tanitdata/DatePalm (ONAGRI + NASA GRACE, CC BY 4.0 / MIT)"
+}

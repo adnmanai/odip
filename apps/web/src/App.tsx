@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { DamMap } from "./components/DamMap";
+import { OasesPanel } from "./components/OasesPanel";
 import { ProFeatureGate } from "./components/ProFeatureGate";
 import { TrendChart } from "./components/TrendChart";
+import { WaterStory } from "./components/WaterStory";
 import { LOCALE_DIR, TRANSLATIONS, type Locale } from "./i18n";
 import type { ReservoirDataset, ReservoirRecord } from "./types";
+
+type ViewMode = "dams" | "story" | "oases";
 
 function downloadCsv(rows: ReservoirRecord[], filename: string) {
   const headers = [
@@ -43,9 +47,10 @@ function downloadCsv(rows: ReservoirRecord[], filename: string) {
 
 export function App() {
   const [locale, setLocale] = useState<Locale>("en");
+  const [activeView, setActiveView] = useState<ViewMode>("dams");
   const [dataset, setDataset] = useState<ReservoirDataset | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [selectedYear, setSelectedYear] = useState<number>(2026);
+  const [selectedYear, setSelectedYear] = useState<number>(2025);
   const [selectedBasin, setSelectedBasin] = useState<string>("ALL");
   const [selectedDamId, setSelectedDamId] = useState<string | null>(null);
 
@@ -134,6 +139,13 @@ export function App() {
       .map(([date, { vol, cap }]) => ({ date, fillRatio: cap > 0 ? vol / cap : 0 }));
   }, [dataset, selectedBasin, selectedDamId]);
 
+  const tabLabels: Record<ViewMode, string> =
+    locale === "ar"
+      ? { dams: "السدود (36)", story: "قصة الماء (2014–2025)", oases: "واحات التمور والمائدة المائية" }
+      : locale === "fr"
+        ? { dams: "Barrages (36)", story: "Récit hydrique (2014–2025)", oases: "Oasis & nappes" }
+        : { dams: "Dams Explorer (36)", story: "Water Story (2014–2025)", oases: "Date Oases & Aquifers" };
+
   return (
     <div className="app-shell">
       <header className="top-bar">
@@ -155,13 +167,30 @@ export function App() {
         </div>
       </header>
 
-      {dataset && dataset.isSample && (
+      <nav className="view-tabs" role="tablist" aria-label="Dataset views">
+        {(["dams", "story", "oases"] as ViewMode[]).map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            role="tab"
+            aria-selected={activeView === mode}
+            className={activeView === mode ? "active" : ""}
+            onClick={() => setActiveView(mode)}
+          >
+            {tabLabels[mode]}
+          </button>
+        ))}
+      </nav>
+
+      {activeView === "oases" && <OasesPanel locale={locale} />}
+
+      {activeView !== "oases" && dataset && dataset.isSample && (
         <div className="sample-banner" role="note">
           {t.sampleBadge}
         </div>
       )}
 
-      {dataset && !dataset.isSample && (
+      {activeView !== "oases" && dataset && !dataset.isSample && (
         <div className="source-banner" role="note">
           <span>
             <strong>DGBGTH / ONAGRI</strong> (via{" "}
@@ -178,15 +207,31 @@ export function App() {
         </div>
       )}
 
-      {error && (
+      {activeView === "story" && dataset && (
+        <WaterStory
+          locale={locale}
+          activeYear={selectedYear}
+          onSelectYear={(y) => {
+            setSelectedYear(y);
+            setSelectedDamId(null);
+          }}
+          onInspectDams={(y) => {
+            setSelectedYear(y);
+            setSelectedDamId(null);
+            setActiveView("dams");
+          }}
+        />
+      )}
+
+      {activeView !== "oases" && error && (
         <div className="error-banner" role="alert">
           {t.errorPrefix} {error}
         </div>
       )}
 
-      {!dataset && !error && <p className="loading">{t.loading}</p>}
+      {activeView !== "oases" && !dataset && !error && <p className="loading">{t.loading}</p>}
 
-      {dataset && (
+      {activeView !== "oases" && dataset && (
         <>
           <section className="controls">
             <label>
