@@ -11,30 +11,41 @@ interface DamMapProps {
   onSelectDam: (damId: string | null) => void;
 }
 
-const RASTER_DARK_STYLE: maplibregl.StyleSpecification = {
+const ESRI_DARK_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
-    "carto-dark": {
+    "esri-dark-base": {
       type: "raster",
       tiles: [
-        "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://d.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
       ],
       tileSize: 256,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      maxzoom: 19,
+      attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+      maxzoom: 16,
+    },
+    "esri-dark-ref": {
+      type: "raster",
+      tiles: [
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+      ],
+      tileSize: 256,
+      maxzoom: 16,
     },
   },
   layers: [
     {
-      id: "carto-dark-layer",
+      id: "esri-dark-base-layer",
       type: "raster",
-      source: "carto-dark",
+      source: "esri-dark-base",
       minzoom: 0,
-      maxzoom: 19,
+      maxzoom: 16,
+    },
+    {
+      id: "esri-dark-ref-layer",
+      type: "raster",
+      source: "esri-dark-ref",
+      minzoom: 0,
+      maxzoom: 16,
     },
   ],
 };
@@ -62,7 +73,7 @@ export function DamMap({ dams, locale, selectedDamId, onSelectDam }: DamMapProps
     try {
       const map = new maplibregl.Map({
         container: containerRef.current,
-        style: RASTER_DARK_STYLE,
+        style: ESRI_DARK_STYLE,
         center: [9.45, 36.55],
         zoom: 7.2,
         attributionControl: { compact: true },
