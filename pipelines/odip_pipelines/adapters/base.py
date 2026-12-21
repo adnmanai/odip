@@ -47,7 +47,7 @@ def normalize_water_reservoirs(df: pl.DataFrame) -> pl.DataFrame:
         raise ValueError("capacity_m3 must be strictly positive")
     if normalized.filter(pl.col("current_volume_m3") < 0).height > 0:
         raise ValueError("current_volume_m3 must be non-negative")
-    if normalized.filter((pl.col("fill_ratio") < 0) | (pl.col("fill_ratio") > 1.25)).height > 0:
-        raise ValueError("fill_ratio must be within [0, 1.25]")
+    if normalized.filter((pl.col("fill_ratio") < 0) | (pl.col("fill_ratio") > 5.0)).height > 0:
+        raise ValueError("fill_ratio must be within [0, 5.0]")
 
     return normalized

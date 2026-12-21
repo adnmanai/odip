@@ -62,7 +62,11 @@ export function App() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<ReservoirDataset>;
       })
-      .then((data) => setDataset(data))
+      .then((data) => {
+        setDataset(data);
+        const maxYear = Math.max(...data.records.map((r) => r.year));
+        if (Number.isFinite(maxYear)) setSelectedYear(maxYear);
+      })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
   }, []);
 
@@ -151,9 +155,26 @@ export function App() {
         </div>
       </header>
 
-      {dataset?.isSample && (
+      {dataset && dataset.isSample && (
         <div className="sample-banner" role="note">
           {t.sampleBadge}
+        </div>
+      )}
+
+      {dataset && !dataset.isSample && (
+        <div className="source-banner" role="note">
+          <span>
+            <strong>DGBGTH / ONAGRI</strong> (via{" "}
+            <a
+              href="https://github.com/tanitdata/DamLevels-Data"
+              target="_blank"
+              rel="noreferrer"
+            >
+              tanitdata/DamLevels-Data
+            </a>
+            , CC BY 4.0) — {latestByDam.length > 0 ? `${dataset.dateRange?.min ?? ""} → ${dataset.dateRange?.max ?? ""}` : ""}{" "}
+            ({dataset.rowCountDaily?.toLocaleString() ?? dataset.records.length} daily observations, monthly view)
+          </span>
         </div>
       )}
 

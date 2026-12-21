@@ -20,7 +20,8 @@ export function TrendChart({ points, thresholdLabel }: TrendChartProps) {
   const innerW = width - padL - padR;
   const innerH = height - padT - padB;
 
-  const maxY = 0.85;
+  const dataMax = Math.max(...points.map((p) => p.fillRatio), 0.75);
+  const maxY = Math.ceil(dataMax * 4) / 4; // round up to nearest 25%
   const xFor = (i: number) => padL + (points.length === 1 ? innerW / 2 : (i / (points.length - 1)) * innerW);
   const yFor = (v: number) => padT + innerH - (Math.min(maxY, Math.max(0, v)) / maxY) * innerH;
 
@@ -30,7 +31,11 @@ export function TrendChart({ points, thresholdLabel }: TrendChartProps) {
 
   const areaPath = `${linePath} L ${xFor(points.length - 1).toFixed(1)} ${(padT + innerH).toFixed(1)} L ${xFor(0).toFixed(1)} ${(padT + innerH).toFixed(1)} Z`;
   const thresholdY = yFor(0.25);
-  const yTicks = [0, 0.25, 0.5, 0.75];
+  const step = maxY > 1.25 ? 0.5 : 0.25;
+  const yTicks: number[] = [];
+  for (let v = 0; v <= maxY + 0.001; v += step) {
+    yTicks.push(Math.round(v * 100) / 100);
+  }
 
   return (
     <div className="chart-wrap">

@@ -43,7 +43,10 @@ pnpm dev:web
 ```
 
 ## Data Status
-The bundled `water_reservoirs_v1` dataset for 2024–2026 is a **clearly labeled prototype sample** (`is_sample=true`) used to verify the end-to-end pipeline, Parquet layout, DuckDB queries, and PWA dashboard. Place a real UTF-8 CSV at `data/raw/tunisia/water_reservoirs.csv` to switch to live data (`is_sample=false`).
+Live dataset loaded (`is_sample=false`): **36 Tunisian large dams, 129,390 daily observations (`2014-07-02` → `2025-10-10`)** reconstructed from official DGBGTH / ONAGRI bulletins via [`tanitdata/DamLevels-Data`](https://github.com/tanitdata/DamLevels-Data) (CC BY 4.0).
+- Stored as 12 ZSTD Hive Parquet partitions (`data/v1/water_reservoirs/country=TN/year={2014..2025}/part.parquet`, ~804 KB total).
+- GitHub Pages PWA serves a compact monthly snapshot (latest reading per dam per month).
+- If neither `data/raw/tunisia/water_reservoirs.csv` nor `data/raw/tunisia/tanitdata/` is present, the adapter falls back to a labeled prototype sample (`is_sample=true`).
 
 ## Pending External Configuration
 - **Cloudflare R2 & Workers**: set `RANGE_TOKEN_SECRET` and bind `ODIP_DATA` R2 bucket.

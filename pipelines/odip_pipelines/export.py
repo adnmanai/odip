@@ -53,6 +53,7 @@ def write_manifest(
             }
         )
 
+    sources = sorted(df["source"].unique().to_list())
     payload = {
         "schema": f"{domain}_{version}",
         "version": version,
@@ -63,6 +64,7 @@ def write_manifest(
         "years": sorted(df["year"].unique().to_list()),
         "reservoirCount": df["reservoir_id"].n_unique(),
         "isSample": bool(df["is_sample"].any()),
+        "source": sources[0] if len(sources) == 1 else ", ".join(sources),
         "dateRange": {
             "min": str(df["timestamp"].min()),
             "max": str(df["timestamp"].max()),
@@ -74,14 +76,29 @@ def write_manifest(
 
 
 def write_web_snapshot(df: pl.DataFrame, target_path: Path) -> Path:
-    """Write a compact JSON snapshot consumed by the PWA when no R2 bucket is attached."""
+    """Write a compact monthly JSON snapshot (latest reading per dam per month) for the PWA."""
     target_path.parent.mkdir(parents=True, exist_ok=True)
-    records = df.with_columns(pl.col("timestamp").cast(pl.Utf8)).to_dicts()
+    monthly = (
+        df.with_columns(pl.col("timestamp").dt.strftime("%Y-%m").alias("_ym"))
+        .sort(["reservoir_id", "_ym", "timestamp"])
+        .group_by(["reservoir_id", "_ym"], maintain_order=True)
+        .last()
+        .drop("_ym")
+        .sort(["year", "timestamp", "reservoir_id"])
+    )
+    records = monthly.with_columns(pl.col("timestamp").cast(pl.Utf8)).to_dicts()
+    sources = sorted(df["source"].unique().to_list())
     payload = {
         "schema": "water_reservoirs_v1",
         "country": "TN",
         "isSample": bool(df["is_sample"].any()),
-        "source": "prototype:onagri-reference-schema",
+        "source": sources[0] if len(sources) == 1 else ", ".join(sources),
+        "rowCountDaily": df.height,
+        "rowCountMonthly": monthly.height,
+        "dateRange": {
+            "min": str(df["timestamp"].min()),
+            "max": str(df["timestamp"].max()),
+        },
         "records": records,
     }
     target_path.write_text(json.dumps(payload, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -94,7 +111,11 @@ def run_tunisia_export(repo_root: Path | None = None) -> dict[str, object]:
 
     root = repo_root or Path(__file__).resolve().parents[2]
     raw_csv = root / "data" / "raw" / "tunisia" / "water_reservoirs.csv"
-    adapter = TunisiaWaterReservoirsAdapter(raw_csv=raw_csv if raw_csv.exists() else None)
+    tanitdata_dir = root / "data" / "raw" / "tunisia" / "tanitdata"
+    adapter = TunisiaWaterReservoirsAdapter(
+        raw_csv=raw_csv if raw_csv.exists() else None,
+        tanitdata_dir=tanitdata_dir if tanitdata_dir.exists() else None,
+    )
     df = adapter.extract()
 
     out_root = root / "data"
@@ -104,7 +125,9 @@ def run_tunisia_export(repo_root: Path | None = None) -> dict[str, object]:
         df, root / "apps" / "web" / "public" / "data" / "water_reservoirs_tn.json"
     )
     return {
-        "rows": df.height,
+        "rows_daily": df.height,
+        "reservoirs": df["reservoir_id"].n_unique(),
+        "is_sample": bool(df["is_sample"].any()),
         "files": [str(p.relative_to(root)) for p in files],
         "manifest": str(manifest.relative_to(root)),
         "web_snapshot": str(web_snapshot.relative_to(root)),

@@ -17,7 +17,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 def tunisia_water_reservoirs_raw() -> pl.DataFrame:
     """Extract Tunisia dam reservoir observations into canonical water_reservoirs_v1."""
     raw_csv = REPO_ROOT / "data" / "raw" / "tunisia" / "water_reservoirs.csv"
-    adapter = TunisiaWaterReservoirsAdapter(raw_csv=raw_csv if raw_csv.exists() else None)
+    tanitdata_dir = REPO_ROOT / "data" / "raw" / "tunisia" / "tanitdata"
+    adapter = TunisiaWaterReservoirsAdapter(
+        raw_csv=raw_csv if raw_csv.exists() else None,
+        tanitdata_dir=tanitdata_dir if tanitdata_dir.exists() else None,
+    )
     return adapter.extract()
 
 

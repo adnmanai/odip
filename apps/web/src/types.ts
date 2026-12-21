@@ -21,5 +21,11 @@ export interface ReservoirDataset {
   country: string;
   isSample: boolean;
   source: string;
+  rowCountDaily?: number;
+  rowCountMonthly?: number;
+  dateRange?: {
+    min: string;
+    max: string;
+  };
   records: ReservoirRecord[];
 }

@@ -1,9 +1,10 @@
 """Tunisia water reservoirs adapter (water_reservoirs_v1).
 
-Reads raw UTF-8 CSV drops from data/raw/tunisia/ when supplied, otherwise generates
-a clearly labeled prototype sample dataset (is_sample=True) covering 10 major
-Tunisian dams from 2024 through 2026 so the pipeline, Parquet partitions, and PWA
-can run end-to-end before live ONAGRI / data.gov.tn harvesting is wired.
+Ingestion priority:
+1. Real CSV drop at data/raw/tunisia/water_reservoirs.csv (direct ONAGRI/data.gov.tn CSV).
+2. Real audited DGBGTH/ONAGRI reconstruction from tanitdata/DamLevels-Data
+   (data/raw/tunisia/tanitdata/{dams.csv,storage.parquet}, 36 dams, 2014–2025, CC BY 4.0).
+3. Clearly labeled prototype sample dataset (is_sample=True) as offline fallback.
 """
 
 from __future__ import annotations
@@ -16,7 +17,9 @@ import polars as pl
 
 from odip_pipelines.adapters.base import normalize_water_reservoirs
 
-# Major Tunisian dams with approximate coordinates, basin, and governorate metadata.
+TANITDATA_SOURCE = "tanitdata/DamLevels-Data (DGBGTH/ONAGRI bulletins, CC BY 4.0)"
+
+# Major Tunisian dams used only by the offline prototype fallback.
 TUNISIA_DAMS: list[dict[str, object]] = [
     {
         "reservoir_id": "tn_sidi_salem",
@@ -146,8 +149,13 @@ class TunisiaWaterReservoirsAdapter:
 
     country_code = "TN"
 
-    def __init__(self, raw_csv: Path | None = None) -> None:
+    def __init__(
+        self,
+        raw_csv: Path | None = None,
+        tanitdata_dir: Path | None = None,
+    ) -> None:
         self.raw_csv = raw_csv
+        self.tanitdata_dir = tanitdata_dir
 
     def extract(self) -> pl.DataFrame:
         if self.raw_csv is not None and self.raw_csv.exists():
@@ -159,16 +167,64 @@ class TunisiaWaterReservoirsAdapter:
                     pl.lit(False).alias("is_sample"),
                 )
             )
+        if (
+            self.tanitdata_dir is not None
+            and (self.tanitdata_dir / "dams.csv").exists()
+            and (self.tanitdata_dir / "storage.parquet").exists()
+        ):
+            return normalize_water_reservoirs(self._load_tanitdata(self.tanitdata_dir))
         return normalize_water_reservoirs(self._build_prototype_sample())
+
+    def _load_tanitdata(self, data_dir: Path) -> pl.DataFrame:
+        """Load audited daily storage observations from tanitdata/DamLevels-Data."""
+        dams = pl.read_csv(data_dir / "dams.csv").select(
+            [
+                pl.col("dam_id"),
+                pl.col("name_fr"),
+                pl.col("name_ar"),
+                pl.col("basin"),
+                pl.col("reference_capacity_mm3").cast(pl.Float64),
+                pl.col("latitude").cast(pl.Float64),
+                pl.col("longitude").cast(pl.Float64),
+            ]
+        )
+        storage = pl.read_parquet(data_dir / "storage.parquet").select(
+            [
+                pl.col("dam_id"),
+                pl.col("date").str.to_date("%Y-%m-%d").alias("date"),
+                pl.col("value").cast(pl.Float64),
+            ]
+        )
+        joined = storage.join(dams, on="dam_id", how="inner")
+        return joined.select(
+            [
+                pl.col("date").alias("timestamp"),
+                pl.lit(self.country_code).alias("country"),
+                pl.col("date").dt.year().cast(pl.Int32).alias("year"),
+                (pl.lit("tn_") + pl.col("dam_id")).alias("reservoir_id"),
+                pl.col("name_fr").alias("reservoir_name"),
+                pl.coalesce([pl.col("name_ar"), pl.col("name_fr")]).alias("reservoir_name_ar"),
+                pl.coalesce([pl.col("basin"), pl.lit("Unverified")]).alias("basin"),
+                pl.lit("Tunisia").alias("admin_level_1"),
+                (pl.col("reference_capacity_mm3") * 1_000_000.0).alias("capacity_m3"),
+                (pl.col("value") * 1_000_000.0).alias("current_volume_m3"),
+                (pl.col("value") / pl.col("reference_capacity_mm3"))
+                .round(4)
+                .alias("fill_ratio"),
+                pl.col("latitude").alias("lat"),
+                pl.col("longitude").alias("lon"),
+                pl.lit(TANITDATA_SOURCE).alias("source"),
+                pl.lit(False).alias("is_sample"),
+            ]
+        )
 
     def _build_prototype_sample(self) -> pl.DataFrame:
         """Build monthly prototype series (2024-01 to 2026-12) marked is_sample=True."""
         rows: list[dict[str, object]] = []
         for year in (2024, 2025, 2026):
-            year_trend = (year - 2024) * 0.035  # modest recovery after multi-year drought
+            year_trend = (year - 2024) * 0.035
             for month in range(1, 13):
                 obs_date = dt.date(year, month, 1)
-                # Mediterranean hydrological cycle: peaks around Mar–Apr, troughs around Sep–Oct.
                 seasonal = 0.12 * math.cos(2 * math.pi * (month - 3.5) / 12.0)
                 for dam in TUNISIA_DAMS:
                     base = float(dam["base_fill"])

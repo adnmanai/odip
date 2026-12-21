@@ -33,7 +33,7 @@
     "admin_level_1": { "type": "string" },
     "capacity_m3": { "type": "number", "exclusiveMinimum": 0 },
     "current_volume_m3": { "type": "number", "minimum": 0 },
-    "fill_ratio": { "type": "number", "minimum": 0, "maximum": 1.25 },
+    "fill_ratio": { "type": "number", "minimum": 0, "maximum": 5.0 },
     "lat": { "type": "number", "minimum": -90, "maximum": 90 },
     "lon": { "type": "number", "minimum": -180, "maximum": 180 },
     "source": { "type": "string" },

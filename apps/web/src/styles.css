@@ -83,6 +83,21 @@ body {
   margin-bottom: 16px;
 }
 
+.source-banner {
+  background: rgba(20, 184, 166, 0.1);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  color: #99f6e4;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  margin-bottom: 16px;
+}
+
+.source-banner a {
+  color: #5eead4;
+  text-decoration: underline;
+}
+
 .error-banner {
   background: rgba(239, 68, 68, 0.15);
   border: 1px solid var(--danger);
