@@ -1,0 +1,115 @@
+{
+  "schema": "agri_oases_v1",
+  "version": "v1",
+  "domain": "agri_oases",
+  "compression": "ZSTD",
+  "rowCount": 92,
+  "countries": [
+    "TN"
+  ],
+  "governorates": [
+    "Gabes",
+    "Gafsa",
+    "Kebili",
+    "Tozeur"
+  ],
+  "yearRange": {
+    "min": 2002,
+    "max": 2024
+  },
+  "source": "tanitdata/DatePalm (ONAGRI + NASA GRACE, CC BY 4.0 / MIT)",
+  "partitions": [
+    {
+      "path": "/v1/agri_oases/country=TN/year=2002/part.parquet",
+      "bytes": 4208
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2003/part.parquet",
+      "bytes": 4189
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2004/part.parquet",
+      "bytes": 4190
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2005/part.parquet",
+      "bytes": 4196
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2006/part.parquet",
+      "bytes": 4198
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2007/part.parquet",
+      "bytes": 4194
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2008/part.parquet",
+      "bytes": 4198
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2009/part.parquet",
+      "bytes": 4197
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2010/part.parquet",
+      "bytes": 4201
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2011/part.parquet",
+      "bytes": 4208
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2012/part.parquet",
+      "bytes": 4198
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2013/part.parquet",
+      "bytes": 4205
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2014/part.parquet",
+      "bytes": 4211
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2015/part.parquet",
+      "bytes": 4207
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2016/part.parquet",
+      "bytes": 4204
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2017/part.parquet",
+      "bytes": 4197
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2018/part.parquet",
+      "bytes": 4200
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2019/part.parquet",
+      "bytes": 4201
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2020/part.parquet",
+      "bytes": 4195
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2021/part.parquet",
+      "bytes": 4198
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2022/part.parquet",
+      "bytes": 4211
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2023/part.parquet",
+      "bytes": 4210
+    },
+    {
+      "path": "/v1/agri_oases/country=TN/year=2024/part.parquet",
+      "bytes": 4198
+    }
+  ]
+}

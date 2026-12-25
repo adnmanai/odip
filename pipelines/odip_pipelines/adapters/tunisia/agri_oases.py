@@ -46,6 +46,7 @@ def export_agri_oases(repo_root: Path | None = None) -> dict[str, object]:
 
     out_root = root / "data" / "v1" / "agri_oases"
     written: list[str] = []
+    partitions: list[dict[str, object]] = []
     for row in df.select(["country", "year"]).unique().sort(["country", "year"]).iter_rows(named=True):
         c, y = row["country"], row["year"]
         part_dir = out_root / f"country={c}" / f"year={y}"
@@ -55,6 +56,12 @@ def export_agri_oases(repo_root: Path | None = None) -> dict[str, object]:
             part_path, compression="zstd"
         )
         written.append(str(part_path.relative_to(root)))
+        partitions.append(
+            {
+                "path": f"/{part_path.relative_to(root / 'data').as_posix()}",
+                "bytes": part_path.stat().st_size,
+            }
+        )
 
     manifest_path = out_root / "manifest.json"
     manifest = {
@@ -67,8 +74,13 @@ def export_agri_oases(repo_root: Path | None = None) -> dict[str, object]:
         "governorates": sorted(df["admin_level_1"].unique().to_list()),
         "yearRange": {"min": int(df["year"].min()), "max": int(df["year"].max())},
         "source": DATEPALM_SOURCE,
+        "partitions": partitions,
     }
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    from odip_pipelines.export import sync_web_parquet
+
+    sync_web_parquet(root / "data", root / "apps" / "web" / "public" / "data", domain="agri_oases")
 
     web_path = root / "apps" / "web" / "public" / "data" / "agri_oases_tn.json"
     web_path.parent.mkdir(parents=True, exist_ok=True)

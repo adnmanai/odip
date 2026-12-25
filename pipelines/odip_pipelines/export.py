@@ -3,9 +3,25 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import polars as pl
+
+
+def sync_web_parquet(
+    data_root: Path,
+    web_data_root: Path,
+    domain: str,
+    version: str = "v1",
+) -> Path:
+    """Mirror /{version}/{domain} Parquet partitions and manifest into web public assets."""
+    src_dir = data_root / version / domain
+    dst_dir = web_data_root / version / domain
+    if dst_dir.exists():
+        shutil.rmtree(dst_dir)
+    shutil.copytree(src_dir, dst_dir)
+    return dst_dir
 
 
 def write_hive_parquet(
@@ -121,9 +137,9 @@ def run_tunisia_export(repo_root: Path | None = None) -> dict[str, object]:
     out_root = root / "data"
     files = write_hive_parquet(df, out_root=out_root)
     manifest = write_manifest(df, files, out_root=out_root)
-    web_snapshot = write_web_snapshot(
-        df, root / "apps" / "web" / "public" / "data" / "water_reservoirs_tn.json"
-    )
+    web_data_root = root / "apps" / "web" / "public" / "data"
+    web_snapshot = write_web_snapshot(df, web_data_root / "water_reservoirs_tn.json")
+    web_parquet_dir = sync_web_parquet(out_root, web_data_root, domain="water_reservoirs")
     return {
         "rows_daily": df.height,
         "reservoirs": df["reservoir_id"].n_unique(),
@@ -131,6 +147,7 @@ def run_tunisia_export(repo_root: Path | None = None) -> dict[str, object]:
         "files": [str(p.relative_to(root)) for p in files],
         "manifest": str(manifest.relative_to(root)),
         "web_snapshot": str(web_snapshot.relative_to(root)),
+        "web_parquet_dir": str(web_parquet_dir.relative_to(root)),
     }
 
 

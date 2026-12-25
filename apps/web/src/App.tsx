@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { DamMap } from "./components/DamMap";
 import { OasesPanel } from "./components/OasesPanel";
 import { ProFeatureGate } from "./components/ProFeatureGate";
+import { SqlLab } from "./components/SqlLab";
 import { TrendChart } from "./components/TrendChart";
 import { WaterStory } from "./components/WaterStory";
 import { LOCALE_DIR, TRANSLATIONS, type Locale } from "./i18n";
 import type { ReservoirDataset, ReservoirRecord } from "./types";
 
-type ViewMode = "dams" | "story" | "oases";
+type ViewMode = "dams" | "story" | "oases" | "sql";
 
 function downloadCsv(rows: ReservoirRecord[], filename: string) {
   const headers = [
@@ -141,10 +142,27 @@ export function App() {
 
   const tabLabels: Record<ViewMode, string> =
     locale === "ar"
-      ? { dams: "السدود (36)", story: "قصة الماء (2014–2025)", oases: "واحات التمور والمائدة المائية" }
+      ? {
+          dams: "السدود (36)",
+          story: "قصة الماء (2014–2025)",
+          oases: "واحات التمور والمائدة المائية",
+          sql: "مختبر SQL (DuckDB)",
+        }
       : locale === "fr"
-        ? { dams: "Barrages (36)", story: "Récit hydrique (2014–2025)", oases: "Oasis & nappes" }
-        : { dams: "Dams Explorer (36)", story: "Water Story (2014–2025)", oases: "Date Oases & Aquifers" };
+        ? {
+            dams: "Barrages (36)",
+            story: "Récit hydrique (2014–2025)",
+            oases: "Oasis & nappes",
+            sql: "SQL Lab (DuckDB)",
+          }
+        : {
+            dams: "Dams Explorer (36)",
+            story: "Water Story (2014–2025)",
+            oases: "Date Oases & Aquifers",
+            sql: "SQL Lab (DuckDB)",
+          };
+
+  const showDamsView = activeView === "dams" || activeView === "story";
 
   return (
     <div className="app-shell">
@@ -168,7 +186,7 @@ export function App() {
       </header>
 
       <nav className="view-tabs" role="tablist" aria-label="Dataset views">
-        {(["dams", "story", "oases"] as ViewMode[]).map((mode) => (
+        {(["dams", "story", "oases", "sql"] as ViewMode[]).map((mode) => (
           <button
             key={mode}
             type="button"
@@ -184,13 +202,15 @@ export function App() {
 
       {activeView === "oases" && <OasesPanel locale={locale} />}
 
-      {activeView !== "oases" && dataset && dataset.isSample && (
+      {activeView === "sql" && <SqlLab locale={locale} />}
+
+      {showDamsView && dataset && dataset.isSample && (
         <div className="sample-banner" role="note">
           {t.sampleBadge}
         </div>
       )}
 
-      {activeView !== "oases" && dataset && !dataset.isSample && (
+      {showDamsView && dataset && !dataset.isSample && (
         <div className="source-banner" role="note">
           <span>
             <strong>DGBGTH / ONAGRI</strong> (via{" "}
@@ -223,15 +243,15 @@ export function App() {
         />
       )}
 
-      {activeView !== "oases" && error && (
+      {showDamsView && error && (
         <div className="error-banner" role="alert">
           {t.errorPrefix} {error}
         </div>
       )}
 
-      {activeView !== "oases" && !dataset && !error && <p className="loading">{t.loading}</p>}
+      {showDamsView && !dataset && !error && <p className="loading">{t.loading}</p>}
 
-      {activeView !== "oases" && dataset && (
+      {showDamsView && dataset && (
         <>
           <section className="controls">
             <label>

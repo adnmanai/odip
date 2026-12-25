@@ -1,5 +1,5 @@
-const SHELL_CACHE = "odip-shell-v3";
-const DATA_CACHE = "odip-data-v3";
+const SHELL_CACHE = "odip-shell-v4";
+const DATA_CACHE = "odip-data-v4";
 const BASE_PATH = self.location.pathname.replace(/sw\.js$/, "");
 const SHELL_ASSETS = [BASE_PATH, `${BASE_PATH}index.html`, `${BASE_PATH}manifest.webmanifest`];
 
@@ -47,8 +47,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Stale-while-revalidate for dataset snapshots
-  if (url.pathname.startsWith(`${BASE_PATH}data/`)) {
+  // Stale-while-revalidate for compact JSON dataset snapshots
+  if (url.pathname.startsWith(`${BASE_PATH}data/`) && url.pathname.endsWith(".json")) {
     event.respondWith(
       caches.open(DATA_CACHE).then(async (cache) => {
         const cached = await cache.match(event.request);
@@ -62,8 +62,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for immutable hashed assets
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
-  );
+  // Let hashed JS/CSS/WASM/worker assets and binary Parquet files stream natively
+  // (preserves WebAssembly.instantiateStreaming and HTTP Range requests).
 });

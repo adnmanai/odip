@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Locale } from "../i18n";
 import type { ReservoirRecord } from "../types";
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 interface DamMapProps {
   dams: ReservoirRecord[];

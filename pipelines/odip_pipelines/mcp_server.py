@@ -6,12 +6,16 @@ import json
 from pathlib import Path
 
 import duckdb
-from mcp.server.fastmcp import FastMCP
+
+try:
+    from mcp.server.mcpserver import MCPServer as _MCPServer
+except ImportError:  # pragma: no cover - fallback for mcp<2
+    from mcp.server.fastmcp import FastMCP as _MCPServer
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = REPO_ROOT / "data" / "v1"
 
-mcp = FastMCP("odip-data")
+mcp = _MCPServer("odip-data")
 
 
 @mcp.tool()

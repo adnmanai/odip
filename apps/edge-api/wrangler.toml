@@ -4,6 +4,8 @@ compatibility_date = "2025-01-01"
 
 # Configure secrets with `wrangler secret put`:
 # - RANGE_TOKEN_SECRET
+# - STRIPE_SECRET_KEY
+# - STRIPE_PRICE_ID
 # - STRIPE_WEBHOOK_SECRET
 # - JWT_SIGNING_SECRET
 # Bind Cloudflare R2 when provisioned:

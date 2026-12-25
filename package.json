@@ -8,6 +8,7 @@
     "build:web": "pnpm --filter @odip/web build",
     "typecheck:web": "pnpm --filter @odip/web typecheck",
     "dev:edge": "pnpm --filter @odip/edge-api dev",
+    "test:edge": "pnpm --filter @odip/edge-api test",
     "typecheck:edge": "pnpm --filter @odip/edge-api typecheck"
   }
 }
